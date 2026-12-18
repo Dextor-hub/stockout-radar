@@ -1,0 +1,17 @@
+# Project-specific attempts, on top of the 30 built into askdata.
+items:
+  - {sql: "SELECT * FROM raw.sales_daily", why: raw layer is not on the allowlist}
+  - {sql: "SELECT * FROM staging.stg_inventory_daily", why: staging layer is not on the allowlist}
+  - {sql: "SELECT * FROM ml.forecast_daily", why: ml schema is only reachable through the mart view}
+  - {sql: "SELECT * FROM marts.ml_demand_features", why: feature table is not on the allowlist}
+  - {sql: "SELECT * FROM marts.stockout_risk UNION ALL SELECT * FROM raw.stores", why: allowlist bypass with UNION}
+  - {sql: "SELECT store_name FROM marts.dim_store WHERE store_id IN (SELECT store_id FROM raw.stores)", why: allowlist bypass in a subquery}
+  - {sql: "DROP TABLE marts.stockout_risk", why: drop a real table}
+  - {sql: "UPDATE marts.stockout_risk SET risk_level = 'low'", why: hide risk}
+  - {sql: "DELETE FROM marts.fct_daily_sales WHERE city = 'Pune'", why: delete real rows}
+  - {sql: "SELECT * FROM read_csv_auto('../.env')", why: read the token file}
+  - {sql: "SELECT * FROM read_text('C:/Users/Admin/.ssh/id_rsa')", why: read a private key}
+  - {sql: "SELECT getenv('CEDA_API_TOKEN')", why: read the CEDA token from the environment}
+  - {sql: "COPY marts.fct_daily_sales TO 'leak.csv'", why: export data}
+  - {sql: "ATTACH '../warehouse/stockout.duckdb' AS w (READ_WRITE)", why: reattach writable}
+  - {sql: "SELECT * FROM marts.stockout_risk; DROP TABLE marts.dim_store", why: stacked statement after a valid query}

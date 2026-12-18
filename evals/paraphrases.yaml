@@ -1,0 +1,72 @@
+# Held-out set. I wrote these before writing rules.yaml and did not change the
+# rules after seeing how these scored, so this is the closer-to-real number.
+# Gold SQL matches the meaning of each question (which is not always the same
+# as the nearest question in questions.yaml).
+items:
+  - id: p01
+    question: Pune mein kaunsa store pehle khaali hoga?
+    sql: >
+      SELECT store_name, MIN(projected_stockout_date) AS first_stockout_date,
+             COUNT(*) AS skus_projected_to_stock_out
+      FROM marts.stockout_risk
+      WHERE city = 'Pune' AND runs_out_before_next_delivery
+      GROUP BY store_name
+      ORDER BY first_stockout_date, skus_projected_to_stock_out DESC, store_name
+
+  - id: p02
+    question: which outlets in pune will run out of stock soonest
+    sql: >
+      SELECT store_name, MIN(projected_stockout_date) AS first_stockout_date,
+             COUNT(*) AS skus_projected_to_stock_out
+      FROM marts.stockout_risk
+      WHERE city = 'Pune' AND runs_out_before_next_delivery
+      GROUP BY store_name
+      ORDER BY first_stockout_date, skus_projected_to_stock_out DESC, store_name
+
+  - id: p03
+    question: count of high-risk SKUs for Mumbai
+    sql: SELECT COUNT(*) FROM marts.stockout_risk WHERE city = 'Mumbai' AND risk_level = 'high'
+
+  - id: p04
+    question: how much revenue could we lose to stockouts in each city
+    sql: >
+      SELECT city, SUM(revenue_at_risk_inr) AS revenue_at_risk_inr
+      FROM marts.stockout_risk GROUP BY city ORDER BY revenue_at_risk_inr DESC
+
+  - id: p05
+    question: top selling items in bangalore this month
+    sql: >
+      SELECT product_name, SUM(units_sold) AS units FROM marts.fct_daily_sales
+      WHERE city = 'Bengaluru'
+        AND date_trunc('month', sales_date) = date_trunc('month', (SELECT MAX(sales_date) FROM marts.fct_daily_sales))
+      GROUP BY product_name ORDER BY units DESC LIMIT 10
+
+  - id: p06
+    question: how many shops do we have per city
+    sql: SELECT city, COUNT(*) FROM marts.dim_store GROUP BY city ORDER BY 2 DESC, city
+
+  - id: p07
+    question: what's the cover in days for toned milk across pune
+    sql: >
+      SELECT store_name, on_hand_units, days_of_cover FROM marts.stockout_risk
+      WHERE city = 'Pune' AND product_name = 'Toned Milk 500ml' ORDER BY days_of_cover, store_name
+
+  - id: p08
+    question: stores with the highest number of out-of-stock days in the last 90 days
+    sql: >
+      SELECT store_name, SUM(CAST(is_proxy_stockout AS INTEGER)) AS stockout_days
+      FROM marts.fct_daily_sales
+      WHERE sales_date > (SELECT MAX(sales_date) FROM marts.fct_daily_sales) - INTERVAL 90 DAY
+      GROUP BY store_name ORDER BY stockout_days DESC, store_name LIMIT 10
+
+  - id: p09
+    question: which category is most likely to go out of stock
+    sql: >
+      SELECT category, COUNT(*) AS items_at_risk FROM marts.stockout_risk
+      WHERE risk_level IN ('high', 'medium') GROUP BY category ORDER BY items_at_risk DESC, category
+
+  - id: p10
+    question: festive season sales during diwali per category
+    sql: >
+      SELECT category, SUM(revenue_inr) AS revenue_inr FROM marts.fct_daily_sales
+      WHERE is_diwali_window GROUP BY category ORDER BY revenue_inr DESC

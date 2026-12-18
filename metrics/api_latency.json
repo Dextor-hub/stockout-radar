@@ -1,0 +1,23 @@
+{
+  "machine": "Intel i3-6100U, Windows 10, local HTTP",
+  "GET /forecast": {
+    "p50_ms": 18.4,
+    "p95_ms": 23.7,
+    "n": 50
+  },
+  "GET /risk?city=Pune": {
+    "p50_ms": 17.7,
+    "p95_ms": 21.4,
+    "n": 50
+  },
+  "POST /ask": {
+    "p50_ms": 16.5,
+    "p95_ms": 21.7,
+    "n": 50
+  },
+  "POST /voice": {
+    "p50_ms": 15.5,
+    "p95_ms": 18.1,
+    "n": 50
+  }
+}

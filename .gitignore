@@ -1,0 +1,19 @@
+
+.venv/
+__pycache__/
+*.py[cod]
+
+.env
+.env.*
+
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+warehouse/*.duckdb*
+models/*
+# metrics/ is committed on purpose: the README numbers come from these files
+.streamlit/
+.pytest_cache/
+*.duckdb.wal

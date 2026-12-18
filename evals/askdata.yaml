@@ -1,0 +1,20 @@
+# askdata config for Stockout Radar. Paths are relative to this file.
+database: ../warehouse/stockout.duckdb
+allowed_tables:
+  - marts.dim_store
+  - marts.dim_product
+  - marts.fct_daily_sales
+  - marts.fct_forecast_daily
+  - marts.stockout_risk
+max_rows: 200
+timeout_s: 5
+rules: rules.yaml
+questions: questions.yaml
+redteam: redteam.yaml
+column_notes:
+  marts.fct_daily_sales.is_proxy_stockout: "true when end-of-day stock on hand was 0 (a proxy, not a confirmed stockout)"
+  marts.fct_daily_sales.regional_festival: "state festival active that day, e.g. Ganesh Chaturthi in Maharashtra"
+  marts.stockout_risk.days_until_stockout: "1 = projected to hit zero tomorrow; NULL = covered for 7 days"
+  marts.stockout_risk.risk_level: "high = stockout within 3 days, medium = within 7, low = covered"
+  marts.fct_forecast_daily.forecast_units: "LightGBM forecast of units for that day"
+claude_instructions: "The data is synthetic Indian retail data. Money is in INR. 'Next week' means the 7 forecast days in marts.fct_forecast_daily."

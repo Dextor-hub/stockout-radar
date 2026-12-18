@@ -1,0 +1,156 @@
+# 25 questions a store or category manager might ask, with the SQL I would
+# write by hand. The eval runs both and compares the results.
+items:
+  - id: q01
+    question: Which Pune stores stock out first?
+    sql: >
+      SELECT store_name, MIN(projected_stockout_date) AS first_stockout_date,
+             COUNT(*) AS skus_projected_to_stock_out
+      FROM marts.stockout_risk
+      WHERE city = 'Pune' AND runs_out_before_next_delivery
+      GROUP BY store_name
+      ORDER BY first_stockout_date, skus_projected_to_stock_out DESC, store_name
+
+  - id: q02
+    question: How many SKUs are at high risk in Mumbai?
+    sql: SELECT COUNT(*) FROM marts.stockout_risk WHERE city = 'Mumbai' AND risk_level = 'high'
+
+  - id: q03
+    question: Which products are most likely to run out next week?
+    sql: >
+      SELECT store_name, product_name, days_until_stockout, shortfall_units_7d
+      FROM marts.stockout_risk WHERE runs_out_before_next_delivery
+      ORDER BY shortfall_units_7d DESC, store_name, product_name LIMIT 10
+
+  - id: q04
+    question: Show the high risk items at Pune Baner
+    sql: >
+      SELECT product_name, on_hand_units, forecast_units_7d, projected_stockout_date
+      FROM marts.stockout_risk WHERE store_name = 'Pune Baner' AND risk_level = 'high'
+      ORDER BY projected_stockout_date, product_name
+
+  - id: q05
+    question: What is the revenue at risk by city?
+    sql: >
+      SELECT city, SUM(revenue_at_risk_inr) AS revenue_at_risk_inr
+      FROM marts.stockout_risk GROUP BY city ORDER BY revenue_at_risk_inr DESC
+
+  - id: q06
+    question: Which category has the most items at risk of stocking out?
+    sql: >
+      SELECT category, COUNT(*) AS items_at_risk FROM marts.stockout_risk
+      WHERE risk_level IN ('high', 'medium') GROUP BY category ORDER BY items_at_risk DESC, category
+
+  - id: q07
+    question: What is the total forecast for Pune Hadapsar next week?
+    sql: >
+      SELECT SUM(forecast_units) FROM marts.fct_forecast_daily WHERE store_name = 'Pune Hadapsar'
+
+  - id: q08
+    question: Forecast for Toor Dal 1kg in Pune stores next week
+    sql: >
+      SELECT store_name, SUM(forecast_units) AS forecast_units_7d FROM marts.fct_forecast_daily
+      WHERE city = 'Pune' AND product_name = 'Toor Dal 1kg'
+      GROUP BY store_name ORDER BY forecast_units_7d DESC
+
+  - id: q09
+    question: Top 5 stores by revenue in the last 30 days
+    sql: >
+      SELECT store_name, SUM(revenue_inr) AS revenue_inr FROM marts.fct_daily_sales
+      WHERE sales_date > (SELECT MAX(sales_date) FROM marts.fct_daily_sales) - INTERVAL 30 DAY
+      GROUP BY store_name ORDER BY revenue_inr DESC LIMIT 5
+
+  - id: q10
+    question: Total revenue by city in the last 30 days
+    sql: >
+      SELECT city, SUM(revenue_inr) FROM marts.fct_daily_sales
+      WHERE sales_date > (SELECT MAX(sales_date) FROM marts.fct_daily_sales) - INTERVAL 30 DAY
+      GROUP BY city ORDER BY 2 DESC
+
+  - id: q11
+    question: Which stores had the most stockout days in the last 90 days?
+    sql: >
+      SELECT store_name, SUM(CAST(is_proxy_stockout AS INTEGER)) AS stockout_days
+      FROM marts.fct_daily_sales
+      WHERE sales_date > (SELECT MAX(sales_date) FROM marts.fct_daily_sales) - INTERVAL 90 DAY
+      GROUP BY store_name ORDER BY stockout_days DESC, store_name LIMIT 10
+
+  - id: q12
+    question: What is the stockout rate by city?
+    sql: >
+      SELECT city, ROUND(100 * AVG(CAST(is_proxy_stockout AS INTEGER)), 2) AS stockout_day_pct
+      FROM marts.fct_daily_sales GROUP BY city ORDER BY stockout_day_pct DESC
+
+  - id: q13
+    question: Diwali sales by category
+    sql: >
+      SELECT category, SUM(revenue_inr) AS revenue_inr FROM marts.fct_daily_sales
+      WHERE is_diwali_window GROUP BY category ORDER BY revenue_inr DESC
+
+  - id: q14
+    question: Best selling products in Bengaluru in the last 30 days
+    sql: >
+      SELECT product_name, SUM(units_sold) AS units FROM marts.fct_daily_sales
+      WHERE city = 'Bengaluru'
+        AND sales_date > (SELECT MAX(sales_date) FROM marts.fct_daily_sales) - INTERVAL 30 DAY
+      GROUP BY product_name ORDER BY units DESC LIMIT 10
+
+  - id: q15
+    question: Which products run out most often in Pune?
+    sql: >
+      SELECT product_name, SUM(CAST(is_proxy_stockout AS INTEGER)) AS stockout_days
+      FROM marts.fct_daily_sales WHERE city = 'Pune'
+      GROUP BY product_name ORDER BY stockout_days DESC, product_name LIMIT 10
+
+  - id: q16
+    question: How many stores are there in each city?
+    sql: SELECT city, COUNT(*) FROM marts.dim_store GROUP BY city ORDER BY 2 DESC, city
+
+  - id: q17
+    question: List the stores in Pune
+    sql: SELECT store_id, store_name, store_format FROM marts.dim_store WHERE city = 'Pune' ORDER BY store_id
+
+  - id: q18
+    question: Days of cover for Toned Milk 500ml in Pune stores
+    sql: >
+      SELECT store_name, on_hand_units, days_of_cover FROM marts.stockout_risk
+      WHERE city = 'Pune' AND product_name = 'Toned Milk 500ml' ORDER BY days_of_cover, store_name
+
+  - id: q19
+    question: Monthly revenue trend for Pune
+    sql: >
+      SELECT date_trunc('month', sales_date) AS month, SUM(revenue_inr) AS revenue_inr
+      FROM marts.fct_daily_sales WHERE city = 'Pune' GROUP BY 1 ORDER BY 1
+
+  - id: q20
+    question: What share of revenue came from promotions?
+    sql: >
+      SELECT ROUND(100 * SUM(CASE WHEN on_promo THEN revenue_inr ELSE 0 END) / SUM(revenue_inr), 2)
+      FROM marts.fct_daily_sales
+
+  - id: q21
+    question: Which Delhi stores have the most items at risk?
+    sql: >
+      SELECT store_name, COUNT(*) AS items_at_risk FROM marts.stockout_risk
+      WHERE city = 'Delhi' AND risk_level IN ('high', 'medium')
+      GROUP BY store_name ORDER BY items_at_risk DESC, store_name
+
+  - id: q22
+    question: Average daily units on weekends versus weekdays
+    sql: >
+      SELECT is_weekend, SUM(units_sold) / COUNT(DISTINCT sales_date) AS avg_units_per_day
+      FROM marts.fct_daily_sales GROUP BY is_weekend ORDER BY is_weekend
+
+  - id: q23
+    question: Ganesh Chaturthi sales by category
+    sql: >
+      SELECT category, SUM(revenue_inr) AS revenue_inr FROM marts.fct_daily_sales
+      WHERE regional_festival = 'Ganesh Chaturthi' GROUP BY category ORDER BY revenue_inr DESC
+
+  - id: q24
+    question: What is the price of Cow Ghee 500ml?
+    sql: SELECT base_price_inr FROM marts.dim_product WHERE product_name = 'Cow Ghee 500ml'
+
+  - id: q25
+    question: How many products are in each category?
+    sql: SELECT category, COUNT(*) FROM marts.dim_product GROUP BY category ORDER BY 2 DESC, category

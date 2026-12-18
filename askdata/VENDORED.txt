@@ -1,0 +1,2 @@
+Vendored copy of askdata from ../../askdata-sql (git commit 7968d46).
+Do not edit here. Change it in askdata-sql, run its tests, then copy the folder again.

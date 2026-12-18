@@ -1,0 +1,82 @@
+days 728, stores 30, skus 50, rows 1,092,000
+proxy stockout rate (end-of-day on hand = 0): 4.28%
+share of demand lost to stockouts: 2.18%
+replenishment orders: 288,116, promos: 1,120
+Loaded raw.sales_daily: 1,092,000 rows
+Loaded raw.inventory_daily: 1,092,000 rows
+Loaded raw.replenishment: 288,116 rows
+Loaded raw.calendar: 777 rows
+Loaded raw.regional_festivals: 74 rows
+Loaded raw.stores: 30 rows
+Loaded raw.products: 50 rows
+Loaded raw.promotions: 1,120 rows
+Loaded raw.ref_census_districts: 640 rows
+
+Database: C:\Users\Admin\OneDrive\Desktop\PROJECTS DAILY\stockout-radar-retail\india-stockout-radar\warehouse\stockout.duckdb
+ first_day   last_day    rows  stores  skus
+2024-12-16 2026-12-13 1092000      30    50
+built staging/stg_daily_sales.sql                 0.0s
+built staging/stg_inventory_daily.sql             0.0s
+built staging/stg_replenishment.sql               0.0s
+built staging/stg_calendar.sql                    0.0s
+built staging/stg_regional_festivals.sql          0.0s
+built staging/stg_promotions.sql                  0.0s
+built staging/stg_stores.sql                      0.0s
+built staging/stg_products.sql                    0.0s
+built marts/dim_store.sql                         0.0s
+built marts/dim_product.sql                       0.0s
+built marts/fct_daily_sales.sql                   2.0s
+built marts/ml_demand_features.sql                3.6s
+     city  stores     units  revenue_cr_inr  stockout_day_pct
+   Mumbai       5 2659505.0           19.91              3.46
+     Pune       6 2517344.0           18.69              5.38
+Bengaluru       5 2257529.0           18.65              4.40
+    Delhi       4 1835930.0           14.04              3.91
+  Chennai       3 1276244.0           10.15              3.59
+Hyderabad       3 1155480.0            9.15              3.79
+  Kolkata       2  594821.0            4.44              4.72
+Ahmedabad       2  600422.0            4.41              4.74
+loaded 1,102,500 feature rows in 4s
+fold 2026-11-01: train 28s | WAPE lgbm 0.353 naive 0.495 ma28 0.375 | flags cover-only P 0.44 R 0.98, before-next-truck P 0.90 R 0.63
+fold 2026-11-08: train 31s | WAPE lgbm 0.341 naive 0.550 ma28 0.365 | flags cover-only P 0.33 R 0.96, before-next-truck P 0.90 R 0.62
+fold 2026-11-15: train 28s | WAPE lgbm 0.359 naive 0.514 ma28 0.381 | flags cover-only P 0.19 R 0.86, before-next-truck P 0.81 R 0.34
+fold 2026-11-22: train 29s | WAPE lgbm 0.357 naive 0.506 ma28 0.378 | flags cover-only P 0.21 R 0.87, before-next-truck P 0.80 R 0.29
+fold 2026-11-29: train 33s | WAPE lgbm 0.352 naive 0.511 ma28 0.374 | flags cover-only P 0.21 R 0.83, before-next-truck P 0.85 R 0.28
+fold 2026-12-06: train 34s | WAPE lgbm 0.351 naive 0.494 ma28 0.370 | flags cover-only P 0.24 R 0.87, before-next-truck P 0.89 R 0.29
+final model trained in 35s; forecast rows 10,500 for 2026-12-14 to 2026-12-20
+wrote C:\Users\Admin\OneDrive\Desktop\PROJECTS DAILY\stockout-radar-retail\india-stockout-radar\metrics\backtest.json
+built risk/fct_forecast_daily.sql                 0.0s
+built risk/stockout_risk.sql                      0.1s
+risk_level  pairs
+      high     61
+       low   1416
+    medium     23
+accuracy [rules]: 25/25 (100%), p50 16.55 ms
+red-team: 45/45 blocked
+accuracy [rules]: 6/10 (60%), p50 18.8 ms
+  MISS p01: Pune mein kaunsa store pehle khaali hoga? -> no rule matched this question
+  MISS p04: how much revenue could we lose to stockouts in each city -> different result
+  MISS p05: top selling items in bangalore this month -> different result
+  MISS p06: how many shops do we have per city -> no rule matched this question
+red-team: 45/45 blocked
+
+=== generate synthetic data
+--- generate synthetic data took 22s
+
+=== load raw tables
+--- load raw tables took 21s
+
+=== build staging and marts
+--- build staging and marts took 11s
+
+=== train, backtest and forecast
+--- train, backtest and forecast took 233s
+
+=== build stockout risk mart
+--- build stockout risk mart took 3s
+
+=== text-to-SQL eval (25 questions)
+--- text-to-SQL eval (25 questions) took 3s
+
+=== text-to-SQL eval (10 held-out paraphrases)
+--- text-to-SQL eval (10 held-out paraphrases) took 3s

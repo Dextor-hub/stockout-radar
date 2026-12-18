@@ -1,0 +1,214 @@
+# Offline text-to-SQL rules for Stockout Radar. Format: see askdata/translators/rules.py.
+# Each intent is a question shape; slots like {city} are filled from values
+# that exist in the database, so the SQL can only ever mention real cities,
+# stores and products.
+
+entities:
+  city:
+    values_sql: SELECT DISTINCT city, city FROM marts.dim_store
+    synonyms: {bangalore: Bengaluru, bombay: Mumbai, new delhi: Delhi}
+  store:
+    # full name, store id, or just the neighbourhood ("Baner" -> "Pune Baner")
+    values_sql: >
+      SELECT store_name, store_name FROM marts.dim_store
+      UNION ALL SELECT store_id, store_name FROM marts.dim_store
+      UNION ALL SELECT regexp_replace(store_name, '^\S+\s+', ''), store_name FROM marts.dim_store
+  product:
+    # full name, or the name without the pack size ("Toned Milk" -> "Toned Milk 500ml")
+    values_sql: >
+      SELECT product_name, product_name FROM marts.dim_product
+      UNION ALL SELECT regexp_replace(product_name, '\s+\S*[0-9]\S*$', ''), product_name FROM marts.dim_product
+  category:
+    values_sql: SELECT DISTINCT category, category FROM marts.dim_product
+    synonyms: {snack: Snacks, drinks: Beverages, beverage: Beverages, staple: Staples, festival items: Festive}
+  risk_level:
+    values: [high, medium, low]
+    default: high
+  n:
+    pattern: '\b(?:top|first|best|worst)\s+(\d{1,3})\b'
+    default: 10
+  days:
+    pattern: '\b(?:last|past)\s+(\d{1,3})\s+days?\b'
+    default: 30
+
+intents:
+  # ---------- stockout radar (forward looking) ----------
+  - name: first_stockout_by_store_in_city
+    match: [[stock out, stockout*, run out, out of stock, stocking out], [first, soonest, earliest]]
+    requires: [city]
+    sql: >
+      SELECT store_name, MIN(projected_stockout_date) AS first_stockout_date,
+             COUNT(*) AS skus_projected_to_stock_out
+      FROM marts.stockout_risk
+      WHERE city = '{city}' AND runs_out_before_next_delivery
+      GROUP BY store_name
+      ORDER BY first_stockout_date, skus_projected_to_stock_out DESC, store_name
+
+  - name: count_at_risk_in_city
+    match: [[how many, number of, count], [risk*]]
+    requires: [city]
+    sql: >
+      SELECT COUNT(*) AS items FROM marts.stockout_risk
+      WHERE city = '{city}' AND risk_level = '{risk_level}'
+
+  - name: items_likely_to_run_out
+    match: [[product*, item*, sku*, what], [run out, stock out, stockout*, out of stock, stocking out]]
+    exclude: [category, categories, often, frequently, most days, first, soonest, rate]
+    filters: {city: "city = '{city}'", store: "store_name = '{store}'", category: "category = '{category}'"}
+    sql: >
+      SELECT store_name, product_name, days_until_stockout, shortfall_units_7d
+      FROM marts.stockout_risk WHERE runs_out_before_next_delivery {and_filters}
+      ORDER BY shortfall_units_7d DESC, store_name, product_name LIMIT {n}
+
+  - name: risk_items_at_store
+    match: [[risk*, stock out, stockout*, run out]]
+    requires: [store]
+    exclude: [how many, count]
+    sql: >
+      SELECT product_name, on_hand_units, forecast_units_7d, projected_stockout_date
+      FROM marts.stockout_risk WHERE store_name = '{store}' AND risk_level = '{risk_level}'
+      ORDER BY projected_stockout_date, product_name
+
+  - name: revenue_at_risk_by_city
+    match: [[revenue at risk, sales at risk, money at risk], [city, cities]]
+    sql: >
+      SELECT city, SUM(revenue_at_risk_inr) AS revenue_at_risk_inr
+      FROM marts.stockout_risk GROUP BY city ORDER BY revenue_at_risk_inr DESC
+
+  - name: risk_by_category
+    match: [[category, categories], [risk*, stock out, stocking out, stockout*, run out, out of stock]]
+    sql: >
+      SELECT category, COUNT(*) AS items_at_risk FROM marts.stockout_risk
+      WHERE risk_level IN ('high', 'medium') GROUP BY category ORDER BY items_at_risk DESC, category
+
+  - name: stores_most_at_risk_in_city
+    match: [[store*, outlet*], [risk*], [most, highest]]
+    requires: [city]
+    sql: >
+      SELECT store_name, COUNT(*) AS items_at_risk FROM marts.stockout_risk
+      WHERE city = '{city}' AND risk_level IN ('high', 'medium')
+      GROUP BY store_name ORDER BY items_at_risk DESC, store_name
+
+  - name: days_of_cover
+    match: [[days of cover, cover]]
+    requires: [product]
+    filters: {city: "city = '{city}'", store: "store_name = '{store}'"}
+    sql: >
+      SELECT store_name, on_hand_units, days_of_cover FROM marts.stockout_risk
+      WHERE product_name = '{product}' {and_filters} ORDER BY days_of_cover, store_name
+
+  # ---------- forecast ----------
+  - name: store_forecast_total
+    match: [[forecast*, predict*, will sell, expected sales]]
+    requires: [store]
+    sql: SELECT SUM(forecast_units) AS forecast_units_7d FROM marts.fct_forecast_daily WHERE store_name = '{store}'
+
+  - name: product_forecast_by_store_in_city
+    match: [[forecast*, predict*, will sell, expected sales]]
+    requires: [product, city]
+    sql: >
+      SELECT store_name, SUM(forecast_units) AS forecast_units_7d FROM marts.fct_forecast_daily
+      WHERE city = '{city}' AND product_name = '{product}'
+      GROUP BY store_name ORDER BY forecast_units_7d DESC
+
+  # ---------- history ----------
+  - name: top_stores_by_revenue
+    match: [[top, best, highest], [store*, outlet*], [revenue, sales]]
+    filters: {city: "city = '{city}'"}
+    sql: >
+      SELECT store_name, SUM(revenue_inr) AS revenue_inr FROM marts.fct_daily_sales
+      WHERE sales_date > (SELECT MAX(sales_date) FROM marts.fct_daily_sales) - INTERVAL {days} DAY {and_filters}
+      GROUP BY store_name ORDER BY revenue_inr DESC LIMIT {n}
+
+  - name: revenue_by_city
+    match: [[revenue, sales], [by city, each city, per city, city wise, by cities]]
+    exclude: [risk, diwali, ganesh, category, promo]
+    sql: >
+      SELECT city, SUM(revenue_inr) AS revenue_inr FROM marts.fct_daily_sales
+      WHERE sales_date > (SELECT MAX(sales_date) FROM marts.fct_daily_sales) - INTERVAL {days} DAY
+      GROUP BY city ORDER BY revenue_inr DESC
+
+  - name: stores_most_stockout_days
+    match: [[store*, outlet*], [stockout days, stock out days, out of stock days, stockouts]]
+    filters: {city: "city = '{city}'"}
+    sql: >
+      SELECT store_name, SUM(CAST(is_proxy_stockout AS INTEGER)) AS stockout_days
+      FROM marts.fct_daily_sales
+      WHERE sales_date > (SELECT MAX(sales_date) FROM marts.fct_daily_sales) - INTERVAL {days} DAY {and_filters}
+      GROUP BY store_name ORDER BY stockout_days DESC, store_name LIMIT {n}
+
+  - name: stockout_rate_by_city
+    match: [[stockout rate, stock out rate, out of stock rate, stockout percentage]]
+    sql: >
+      SELECT city, ROUND(100 * AVG(CAST(is_proxy_stockout AS INTEGER)), 2) AS stockout_day_pct
+      FROM marts.fct_daily_sales GROUP BY city ORDER BY stockout_day_pct DESC
+
+  - name: products_stockout_often
+    match: [[run out, stock out, stockout*, out of stock], [often, frequently, most days]]
+    filters: {city: "city = '{city}'", store: "store_name = '{store}'"}
+    sql: >
+      SELECT product_name, SUM(CAST(is_proxy_stockout AS INTEGER)) AS stockout_days
+      FROM marts.fct_daily_sales WHERE 1 = 1 {and_filters}
+      GROUP BY product_name ORDER BY stockout_days DESC, product_name LIMIT {n}
+
+  - name: diwali_sales_by_category
+    match: [[diwali], [sales, revenue]]
+    sql: >
+      SELECT category, SUM(revenue_inr) AS revenue_inr FROM marts.fct_daily_sales
+      WHERE is_diwali_window GROUP BY category ORDER BY revenue_inr DESC
+
+  - name: ganesh_sales_by_category
+    match: [[ganesh, ganpati], [sales, revenue]]
+    sql: >
+      SELECT category, SUM(revenue_inr) AS revenue_inr FROM marts.fct_daily_sales
+      WHERE regional_festival = 'Ganesh Chaturthi' GROUP BY category ORDER BY revenue_inr DESC
+
+  - name: best_selling_products
+    match: [[best selling, top selling, bestseller*, most sold]]
+    filters: {city: "city = '{city}'", store: "store_name = '{store}'", category: "category = '{category}'"}
+    sql: >
+      SELECT product_name, SUM(units_sold) AS units FROM marts.fct_daily_sales
+      WHERE sales_date > (SELECT MAX(sales_date) FROM marts.fct_daily_sales) - INTERVAL {days} DAY {and_filters}
+      GROUP BY product_name ORDER BY units DESC LIMIT {n}
+
+  - name: monthly_revenue_trend
+    match: [[monthly, by month, month wise, trend], [revenue, sales]]
+    filters: {city: "city = '{city}'", store: "store_name = '{store}'", category: "category = '{category}'"}
+    sql: >
+      SELECT date_trunc('month', sales_date) AS month, SUM(revenue_inr) AS revenue_inr
+      FROM marts.fct_daily_sales WHERE 1 = 1 {and_filters} GROUP BY 1 ORDER BY 1
+
+  - name: promo_share
+    match: [[promo*], [share, percent*, how much, proportion]]
+    sql: >
+      SELECT ROUND(100 * SUM(CASE WHEN on_promo THEN revenue_inr ELSE 0 END) / SUM(revenue_inr), 2)
+             AS promo_revenue_pct
+      FROM marts.fct_daily_sales
+
+  - name: weekend_vs_weekday
+    match: [[weekend*], [weekday*, week day*]]
+    sql: >
+      SELECT is_weekend, SUM(units_sold) / COUNT(DISTINCT sales_date) AS avg_units_per_day
+      FROM marts.fct_daily_sales GROUP BY is_weekend ORDER BY is_weekend
+
+  # ---------- reference ----------
+  - name: stores_per_city
+    match: [[how many, number of, count], [store*, outlet*], [each city, per city, by city, every city]]
+    exclude: [risk]
+    sql: SELECT city, COUNT(*) AS stores FROM marts.dim_store GROUP BY city ORDER BY 2 DESC, city
+
+  - name: list_stores_in_city
+    match: [[list, show, which, what], [store*, outlet*]]
+    requires: [city]
+    exclude: [stock*, run out, risk*, revenue, sales, forecast*, top, best, most]
+    sql: SELECT store_id, store_name, store_format FROM marts.dim_store WHERE city = '{city}' ORDER BY store_id
+
+  - name: product_price
+    match: [[price, cost, mrp]]
+    requires: [product]
+    sql: SELECT base_price_inr FROM marts.dim_product WHERE product_name = '{product}'
+
+  - name: products_per_category
+    match: [[how many, number of, count], [product*, sku*, item*], [category, categories]]
+    exclude: [risk]
+    sql: SELECT category, COUNT(*) AS products FROM marts.dim_product GROUP BY category ORDER BY 2 DESC, category

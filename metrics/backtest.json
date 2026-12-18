@@ -1,0 +1,442 @@
+{
+  "model_version": "lgbm-v1",
+  "params": {
+    "objective": "tweedie",
+    "tweedie_variance_power": 1.2,
+    "learning_rate": 0.08,
+    "num_leaves": 63,
+    "min_data_in_leaf": 100,
+    "feature_fraction": 0.8,
+    "bagging_fraction": 0.7,
+    "bagging_freq": 1,
+    "max_bin": 127,
+    "verbose": -1,
+    "num_threads": 4,
+    "seed": 7
+  },
+  "num_rounds": 300,
+  "backtest": {
+    "folds": [
+      {
+        "origin": "2026-11-01",
+        "train_seconds": 28.3,
+        "daily": {
+          "lightgbm": {
+            "wape": 0.35283062016786143,
+            "mape_nonzero": 0.5350478811882101,
+            "rmse": 8.305925857835367,
+            "bias": -0.00041385892664437735,
+            "n": 9027
+          },
+          "seasonal_naive": {
+            "wape": 0.4946033200109337,
+            "mape_nonzero": 0.6974756155838285,
+            "rmse": 11.65872112287162,
+            "bias": -0.05265918543745983,
+            "n": 9027
+          },
+          "mean_28d": {
+            "wape": 0.3750463047490995,
+            "mape_nonzero": 0.5212415713400426,
+            "rmse": 8.839004808498622,
+            "bias": -0.09876552330434911,
+            "n": 9027
+          }
+        },
+        "weekly_total_wape": {
+          "lightgbm": 0.14910754605827142,
+          "seasonal_naive": 0.20952859390814194,
+          "mean_28d": 0.19892045292640737
+        },
+        "stockout_flags": {
+          "lightgbm/cover_only": {
+            "flagged": 1214,
+            "actual_stockouts": 548,
+            "precision": 0.443163097199341,
+            "recall": 0.9817518248175182
+          },
+          "lightgbm/before_next_truck": {
+            "flagged": 383,
+            "actual_stockouts": 548,
+            "precision": 0.9007832898172323,
+            "recall": 0.6295620437956204
+          },
+          "seasonal_naive/cover_only": {
+            "flagged": 1051,
+            "actual_stockouts": 548,
+            "precision": 0.4776403425309229,
+            "recall": 0.916058394160584
+          },
+          "seasonal_naive/before_next_truck": {
+            "flagged": 271,
+            "actual_stockouts": 548,
+            "precision": 0.9003690036900369,
+            "recall": 0.44525547445255476
+          }
+        }
+      },
+      {
+        "origin": "2026-11-08",
+        "train_seconds": 30.8,
+        "daily": {
+          "lightgbm": {
+            "wape": 0.3414687615920217,
+            "mape_nonzero": 0.5498034797435433,
+            "rmse": 7.19637517047363,
+            "bias": -0.00798448797021159,
+            "n": 9710
+          },
+          "seasonal_naive": {
+            "wape": 0.5504180706352177,
+            "mape_nonzero": 0.9141481584932684,
+            "rmse": 11.5509260621789,
+            "bias": 0.059263072507175836,
+            "n": 9710
+          },
+          "mean_28d": {
+            "wape": 0.3645928045497495,
+            "mape_nonzero": 0.5914516926881404,
+            "rmse": 7.8326609773490325,
+            "bias": 0.005859340179351444,
+            "n": 9710
+          }
+        },
+        "weekly_total_wape": {
+          "lightgbm": 0.13754182762929654,
+          "seasonal_naive": 0.23589791588668413,
+          "mean_28d": 0.16151711058815138
+        },
+        "stockout_flags": {
+          "lightgbm/cover_only": {
+            "flagged": 1047,
+            "actual_stockouts": 364,
+            "precision": 0.3342884431709647,
+            "recall": 0.9615384615384616
+          },
+          "lightgbm/before_next_truck": {
+            "flagged": 253,
+            "actual_stockouts": 364,
+            "precision": 0.8972332015810277,
+            "recall": 0.6236263736263736
+          },
+          "seasonal_naive/cover_only": {
+            "flagged": 1017,
+            "actual_stockouts": 364,
+            "precision": 0.3343166175024582,
+            "recall": 0.9340659340659341
+          },
+          "seasonal_naive/before_next_truck": {
+            "flagged": 290,
+            "actual_stockouts": 364,
+            "precision": 0.7724137931034483,
+            "recall": 0.6153846153846154
+          }
+        }
+      },
+      {
+        "origin": "2026-11-15",
+        "train_seconds": 27.8,
+        "daily": {
+          "lightgbm": {
+            "wape": 0.35946118906437186,
+            "mape_nonzero": 0.551214167494829,
+            "rmse": 7.25091939239878,
+            "bias": 0.010027012161074914,
+            "n": 10244
+          },
+          "seasonal_naive": {
+            "wape": 0.5135595481982088,
+            "mape_nonzero": 0.7616781339927838,
+            "rmse": 10.628097775209188,
+            "bias": 0.002009403379879279,
+            "n": 10244
+          },
+          "mean_28d": {
+            "wape": 0.3813779214560998,
+            "mape_nonzero": 0.6038278022448024,
+            "rmse": 7.667163704269222,
+            "bias": 0.034240031755749877,
+            "n": 10244
+          }
+        },
+        "weekly_total_wape": {
+          "lightgbm": 0.14695326868399636,
+          "seasonal_naive": 0.20431550772756885,
+          "mean_28d": 0.1785599350532122
+        },
+        "stockout_flags": {
+          "lightgbm/cover_only": {
+            "flagged": 740,
+            "actual_stockouts": 167,
+            "precision": 0.1945945945945946,
+            "recall": 0.8622754491017964
+          },
+          "lightgbm/before_next_truck": {
+            "flagged": 70,
+            "actual_stockouts": 167,
+            "precision": 0.8142857142857143,
+            "recall": 0.3413173652694611
+          },
+          "seasonal_naive/cover_only": {
+            "flagged": 734,
+            "actual_stockouts": 167,
+            "precision": 0.1907356948228883,
+            "recall": 0.8383233532934131
+          },
+          "seasonal_naive/before_next_truck": {
+            "flagged": 92,
+            "actual_stockouts": 167,
+            "precision": 0.6086956521739131,
+            "recall": 0.33532934131736525
+          }
+        }
+      },
+      {
+        "origin": "2026-11-22",
+        "train_seconds": 28.6,
+        "daily": {
+          "lightgbm": {
+            "wape": 0.35718922702345285,
+            "mape_nonzero": 0.5664199010847578,
+            "rmse": 7.126683797919432,
+            "bias": 0.014920996536494325,
+            "n": 10192
+          },
+          "seasonal_naive": {
+            "wape": 0.5061046025437835,
+            "mape_nonzero": 0.7446306582401475,
+            "rmse": 10.335782254840039,
+            "bias": 0.0018556717452075087,
+            "n": 10192
+          },
+          "mean_28d": {
+            "wape": 0.37843415892332355,
+            "mape_nonzero": 0.6181042073619083,
+            "rmse": 7.51043728721586,
+            "bias": 0.04580983403627384,
+            "n": 10192
+          }
+        },
+        "weekly_total_wape": {
+          "lightgbm": 0.14319705494229384,
+          "seasonal_naive": 0.20183815038108968,
+          "mean_28d": 0.17631669069217354
+        },
+        "stockout_flags": {
+          "lightgbm/cover_only": {
+            "flagged": 747,
+            "actual_stockouts": 183,
+            "precision": 0.21285140562248997,
+            "recall": 0.8688524590163934
+          },
+          "lightgbm/before_next_truck": {
+            "flagged": 66,
+            "actual_stockouts": 183,
+            "precision": 0.803030303030303,
+            "recall": 0.2896174863387978
+          },
+          "seasonal_naive/cover_only": {
+            "flagged": 711,
+            "actual_stockouts": 183,
+            "precision": 0.19971870604781997,
+            "recall": 0.7759562841530054
+          },
+          "seasonal_naive/before_next_truck": {
+            "flagged": 90,
+            "actual_stockouts": 183,
+            "precision": 0.6,
+            "recall": 0.29508196721311475
+          }
+        }
+      },
+      {
+        "origin": "2026-11-29",
+        "train_seconds": 33.0,
+        "daily": {
+          "lightgbm": {
+            "wape": 0.35246858707863477,
+            "mape_nonzero": 0.5388326777986379,
+            "rmse": 7.01854870191207,
+            "bias": 0.002179018590250394,
+            "n": 10164
+          },
+          "seasonal_naive": {
+            "wape": 0.5108668062694334,
+            "mape_nonzero": 0.7225156268289118,
+            "rmse": 10.420601775409548,
+            "bias": -0.011628275905831589,
+            "n": 10164
+          },
+          "mean_28d": {
+            "wape": 0.374329464795627,
+            "mape_nonzero": 0.570823298183994,
+            "rmse": 7.349473167236105,
+            "bias": 0.023621139394269068,
+            "n": 10164
+          }
+        },
+        "weekly_total_wape": {
+          "lightgbm": 0.1364444609494103,
+          "seasonal_naive": 0.212323116949045,
+          "mean_28d": 0.1677372000580167
+        },
+        "stockout_flags": {
+          "lightgbm/cover_only": {
+            "flagged": 781,
+            "actual_stockouts": 200,
+            "precision": 0.21254801536491677,
+            "recall": 0.83
+          },
+          "lightgbm/before_next_truck": {
+            "flagged": 67,
+            "actual_stockouts": 200,
+            "precision": 0.8507462686567164,
+            "recall": 0.285
+          },
+          "seasonal_naive/cover_only": {
+            "flagged": 699,
+            "actual_stockouts": 200,
+            "precision": 0.22317596566523606,
+            "recall": 0.78
+          },
+          "seasonal_naive/before_next_truck": {
+            "flagged": 85,
+            "actual_stockouts": 200,
+            "precision": 0.6470588235294118,
+            "recall": 0.275
+          }
+        }
+      },
+      {
+        "origin": "2026-12-06",
+        "train_seconds": 33.6,
+        "daily": {
+          "lightgbm": {
+            "wape": 0.35097567082008235,
+            "mape_nonzero": 0.5467938306990834,
+            "rmse": 7.095606146624497,
+            "bias": -0.013539687299767025,
+            "n": 10116
+          },
+          "seasonal_naive": {
+            "wape": 0.4940278992162871,
+            "mape_nonzero": 0.7355716786413454,
+            "rmse": 9.931711276959721,
+            "bias": 0.0016604766450350145,
+            "n": 10116
+          },
+          "mean_28d": {
+            "wape": 0.37024618371128565,
+            "mape_nonzero": 0.5776758088605548,
+            "rmse": 7.544583776813789,
+            "bias": 0.010058546412556891,
+            "n": 10116
+          }
+        },
+        "weekly_total_wape": {
+          "lightgbm": 0.1400420526956583,
+          "seasonal_naive": 0.1906981221372821,
+          "mean_28d": 0.16673007571269283
+        },
+        "stockout_flags": {
+          "lightgbm/cover_only": {
+            "flagged": 817,
+            "actual_stockouts": 221,
+            "precision": 0.23623011015911874,
+            "recall": 0.8733031674208145
+          },
+          "lightgbm/before_next_truck": {
+            "flagged": 73,
+            "actual_stockouts": 221,
+            "precision": 0.8904109589041096,
+            "recall": 0.29411764705882354
+          },
+          "seasonal_naive/cover_only": {
+            "flagged": 811,
+            "actual_stockouts": 221,
+            "precision": 0.2318125770653514,
+            "recall": 0.8506787330316742
+          },
+          "seasonal_naive/before_next_truck": {
+            "flagged": 111,
+            "actual_stockouts": 221,
+            "precision": 0.6936936936936937,
+            "recall": 0.34841628959276016
+          }
+        }
+      }
+    ],
+    "overall_daily": {
+      "lightgbm": {
+        "wape": 0.35238546189539893,
+        "mape_nonzero": 0.5481948954649273,
+        "rmse": 7.327135527181879,
+        "bias": 0.0008576767697992153,
+        "n": 59453
+      },
+      "seasonal_naive": {
+        "wape": 0.5115383713079948,
+        "mape_nonzero": 0.7627390326645885,
+        "rmse": 10.749578073526957,
+        "bias": -0.00039099868885106336,
+        "n": 59453
+      },
+      "mean_28d": {
+        "wape": 0.3740076080897256,
+        "mape_nonzero": 0.5813112043210372,
+        "rmse": 7.784637393099466,
+        "bias": 0.0022524782800228344,
+        "n": 59453
+      }
+    },
+    "overall_weekly_total_wape": {
+      "lightgbm": 0.14221436849315447,
+      "seasonal_naive": 0.20910023449830195,
+      "mean_28d": 0.17496357750510896
+    },
+    "overall_stockout_flags": {
+      "lightgbm/cover_only": {
+        "flagged": 5346,
+        "actual_stockouts": 1683,
+        "precision": 0.28993640104751217,
+        "recall": 0.9209744503862151
+      },
+      "lightgbm/before_next_truck": {
+        "flagged": 912,
+        "actual_stockouts": 1683,
+        "precision": 0.881578947368421,
+        "recall": 0.47771836007130125
+      },
+      "seasonal_naive/cover_only": {
+        "flagged": 5023,
+        "actual_stockouts": 1683,
+        "precision": 0.2922556241290066,
+        "recall": 0.8722519310754605
+      },
+      "seasonal_naive/before_next_truck": {
+        "flagged": 939,
+        "actual_stockouts": 1683,
+        "precision": 0.7561235356762513,
+        "recall": 0.42186571598336303
+      }
+    },
+    "assumed_lead_days": 3
+  },
+  "final": {
+    "train_seconds": 35.3,
+    "rows": 10500,
+    "as_of": "2026-12-13",
+    "top_features_by_gain": {
+      "mean_28": 0.6789,
+      "mean_84": 0.2688,
+      "mean_7": 0.0146,
+      "sku_id": 0.0091,
+      "discount_pct": 0.0055,
+      "store_id": 0.0041,
+      "weekday": 0.0041,
+      "month": 0.0025,
+      "mean_7_last_year": 0.002,
+      "lag_28": 0.001
+    }
+  }
+}
